@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="formbox" enctype="multipart/form-data">
+  <h2>Datos personales</h2>
+  <div class="grid2">
+    <div><label>Nombre completo *</label><input name="nombre" value="{{ e.nombre or '' }}" required></div>
+    <div><label>Teléfono</label><input name="telefono" value="{{ e.telefono or '' }}"></div>
+    <div><label>Correo</label><input type="email" name="correo" value="{{ e.correo or '' }}"></div>
+    <div><label>Fecha de ingreso</label><input type="date" name="fecha_ingreso" value="{{ e.fecha_ingreso or '' }}"></div>
+    <div><label>RFC</label><input name="rfc" maxlength="13" placeholder="XAXX010101000" value="{{ e.rfc or '' }}"></div>
+    <div><label>NSS (11 dígitos)</label><input name="nss" maxlength="11" inputmode="numeric" value="{{ e.nss or '' }}"></div>
+    <div><label>Foto</label><input type="file" name="foto" accept="image/png,image/jpeg,image/webp"></div>
+    {% if e.foto %}<div><label>Foto actual</label><img class="avatar grande" src="{{ url_for('static', filename='fotos/' ~ e.foto) }}" alt=""></div>{% endif %}
+  </div>
+
+  <h2>Puesto</h2>
+  <div class="grid2">
+    <div><label>Puesto</label><input name="puesto" value="{{ e.puesto or '' }}"></div>
+    <div><label>Departamento</label><input name="departamento" value="{{ e.departamento or '' }}"></div>
+    <div><label>Salario mensual</label><input type="number" step="0.01" min="0" name="salario" value="{{ e.salario_mensual or '' }}"></div>
+  </div>
+
+  <h2>Turno</h2>
+  <div class="chips">
+    <label class="chip"><input type="radio" name="turno" value="" {{ 'checked' if not e.turno }}>Sin asignar</label>
+    {% for t, horario in TURNOS.items() %}
+    <label class="chip"><input type="radio" name="turno" value="{{ t }}" {{ 'checked' if e.turno == t }}>{{ t }} <small>{{ horario }}</small></label>
+    {% endfor %}
+  </div>
+  {% if e.turno %}
+  {% set cumple, no_cumple = explicar_turno(e.turno, e.get('necesidades', [])) %}
+  <div class="sugerencia"><b>Por qué {{ e.turno }}:</b>
+    {% if not e.get('necesidades') %}el empleado no tiene necesidades registradas, el turno se asignó manualmente.
+    {% else %}{% if cumple %} cumple con: {{ cumple|join(', ') }}.{% endif %}{% if no_cumple %} no cumple con: {{ no_cumple|join(', ') }}.{% endif %}{% endif %}
+  </div>
+  {% endif %}
+  {% set sugerido = sugerir_turno(e.get('necesidades', [])) %}
+  {% if sugerido and sugerido != e.turno %}<p class="sugerencia">Sugerido por sus necesidades: <b>{{ sugerido }}</b></p>{% endif %}
+
+  <h2>Necesidades</h2>
+  <div class="chips">
+    {% for k, (texto, _) in NECESIDADES.items() %}
+    <label class="chip"><input type="checkbox" name="necesidades" value="{{ k }}" {{ 'checked' if k in e.get('necesidades', []) }}>{{ texto }}</label>
+    {% endfor %}
+  </div>
+
+  <div class="acciones">
+    <button>Guardar</button>
+    <a class="btn gris" href="{{ url_for('lista_turnos') if request.args.get('volver') == 'turnos' else url_for('lista_empleados') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

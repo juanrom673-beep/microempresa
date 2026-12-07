@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Panel general</h1>
+  </div>
+</div>
+<div class="cards">
+  <div class="card"><div class="n">{{ activos }}</div>Empleados activos</div>
+  <div class="card"><div class="n">{{ presentes }}</div>Presentes hoy</div>
+  <div class="card"><div class="n">{{ con_retardo }}</div>Con retardo hoy</div>
+  <div class="card"><div class="n">{{ pendientes }}</div>Permisos pendientes</div>
+  <div class="card"><div class="n">${{ "{:,.2f}".format(nomina) }}</div>Nómina mensual</div>
+</div>
+<div class="paneles">
+  <section class="panel">
+    <h2>Distribución por turno</h2>
+    {% for t, horario in TURNOS.items() %}
+    <div class="fila-turno">
+      <div><b>{{ t }}</b><small>{{ horario }}</small></div>
+      <div class="barra-progreso"><span style="width: {{ (turnos[t] * 100 / activos) if activos else 0 }}%"></span></div>
+      <div>{{ turnos[t] }} · {{ "%.0f"|format((turnos[t] * 100 / activos) if activos else 0) }}%</div>
+    </div>
+    {% endfor %}
+    <p class="suave">Sin asignar: {{ sin_turno }} empleados</p>
+  </section>
+  <section class="panel">
+    <h2>Permisos pendientes</h2>
+    {% for p in pendientes_lista %}
+    <div class="fila-permiso"><b>{{ p.nombre }}</b> · {{ p.tipo }}<br><small>{{ p.inicio }} al {{ p.fin }}</small></div>
+    {% else %}<p class="suave">No hay solicitudes pendientes.</p>{% endfor %}
+    <p><a href="{{ url_for('lista_permisos') }}">Ver todas las solicitudes →</a></p>
+  </section>
+</div>
+<div class="paneles">
+  <section class="panel">
+    <h2>Asistencia de hoy</h2>
+    <div class="grafica"><canvas id="grafAsistencia"></canvas></div>
+  </section>
+  <section class="panel">
+    <h2>Permisos por estado</h2>
+    <div class="grafica"><canvas id="grafPermisos"></canvas></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('grafAsistencia'), {
+  type: 'doughnut',
+  data: {labels: ['A tiempo', 'Con retardo'],
+         datasets: [{data: [{{ a_tiempo }}, {{ con_retardo }}], backgroundColor: ['#059669', '#dc2626'], borderWidth: 0}]},
+  options: {cutout: '65%', plugins: {legend: {position: 'bottom'}}}
+});
+new Chart(document.getElementById('grafPermisos'), {
+  type: 'bar',
+  data: {labels: ['Pendiente', 'Aprobado', 'Rechazado'],
+         datasets: [{data: [{{ estados.Pendiente }}, {{ estados.Aprobado }}, {{ estados.Rechazado }}],
+                     backgroundColor: ['#b45309', '#059669', '#dc2626'], borderRadius: 6}]},
+  options: {plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}
+});
+</script>
+{% endblock %}

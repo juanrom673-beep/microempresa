@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Asistencia — {{ fecha }}</h1>
+<form method="get" class="barra">
+  <input name="q" value="{{ q }}" placeholder="Buscar empleado por nombre">
+  <button>Buscar</button>
+</form>
+<form method="get" action="{{ url_for('reporte_asistencia') }}" class="barra">
+  <span class="suave">Reporte del</span>
+  <input type="date" name="desde" required>
+  <span class="suave">al</span>
+  <input type="date" name="hasta" required>
+  <button class="verde">Descargar CSV</button>
+</form>
+<div class="tabla"><table>
+  <tr><th>Empleado</th><th>Turno</th><th>Entrada</th><th>Salida</th><th>Retardo</th><th>Acción</th></tr>
+  {% for f in filas %}
+  <tr>
+    <td>{{ f.e.nombre }}</td>
+    <td>{{ f.e.turno or "—" }}</td>
+    <td>{{ f.a.entrada if f.a else "—" }}</td>
+    <td>{{ (f.a.salida or "—") if f.a else "—" }}</td>
+    <td>{% if f.retardo is none %}—{% elif f.retardo == 0 %}<span class="tag verde">A tiempo</span>{% else %}<span class="tag rojo">+{{ f.retardo }} min</span>{% endif %}</td>
+    <td>
+      {% if not f.a %}
+        <form class="inline" method="post" action="{{ url_for('marcar_entrada', id=f.e._id, q=q, pagina=pagina) }}"><button class="verde">Marcar entrada</button></form>
+      {% elif not f.a.salida %}
+        <form class="inline" method="post" action="{{ url_for('marcar_salida', id=f.e._id, q=q, pagina=pagina) }}"><button>Marcar salida</button></form>
+      {% else %}✔ Jornada completa{% endif %}
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="6">No hay empleados activos.</td></tr>{% endfor %}
+</table></div>
+<div class="paginacion">{{ total }} empleados activos · página {{ pagina }} de {{ paginas }}</div>
+<div class="paginacion">
+  {% if pagina > 1 %}<a class="btn" href="{{ url_for('lista_asistencia', q=q, pagina=pagina-1) }}">← Anterior</a>{% endif %}
+  {% if pagina < paginas %}<a class="btn" href="{{ url_for('lista_asistencia', q=q, pagina=pagina+1) }}">Siguiente →</a>{% endif %}
+</div>
+{% endblock %}

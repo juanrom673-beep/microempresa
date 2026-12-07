@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · RRHH Micro</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="pantalla-login">
+<div class="tarjeta-login">
+  <div class="brand-login">RRHH <span>Micro</span></div>
+  <p class="subtitulo">Inicia sesión para continuar</p>
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in mensajes %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  <form method="post">
+    <label>Usuario</label>
+    <input name="usuario" autocomplete="username" required autofocus>
+    <label>Contraseña</label>
+    <input type="password" name="password" autocomplete="current-password" required>
+    <button style="width:100%;margin-top:.8rem">Entrar</button>
+  </form>
+</div>
+</body>
+</html>

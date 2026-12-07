@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Turnos</h1>
+<div class="cards">
+  <a class="card" href="{{ url_for('lista_turnos', turno='Sin asignar') }}" style="text-decoration:none;color:inherit">
+    <div class="n">{{ sin_asignar }}</div>Sin asignar</a>
+  {% for t, horario in TURNOS.items() %}
+  <a class="card" href="{{ url_for('lista_turnos', turno=t) }}" style="text-decoration:none;color:inherit">
+    <div class="n">{{ conteos[t] }}</div>{{ t }} · {{ horario }}</a>
+  {% endfor %}
+</div>
+<h2>{{ turno }}{% if turno in TURNOS %} ({{ TURNOS[turno] }}){% endif %} · {{ total }} empleados</h2>
+<div class="tabla"><table>
+  <tr><th>Nombre</th><th>Puesto</th><th>Depto.</th><th>Turno</th><th>Acciones</th></tr>
+  {% for e in lista %}
+  <tr>
+    <td>{{ e.nombre }}</td><td>{{ e.puesto }}</td><td>{{ e.departamento }}</td>
+    <td><span class="tag {{ {'Mañana': 'manana', 'Tarde': 'tarde', 'Noche': 'noche'}.get(e.turno, 'gris') }}">{{ e.turno or 'Sin asignar' }}</span></td>
+    <td>
+      <a class="btn" href="{{ url_for('editar_empleado', id=e._id, volver='turnos') }}">Asignar turno</a>
+      {% if e.turno %}<form class="inline" method="post" action="{{ url_for('quitar_turno', id=e._id, volver='turnos', turno=turno) }}"><button class="gris">Quitar turno</button></form>{% endif %}
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="5">Sin empleados en este turno.</td></tr>{% endfor %}
+</table></div>
+<div class="paginacion">página {{ pagina }} de {{ paginas }}</div>
+<div class="paginacion">
+  {% if pagina > 1 %}<a class="btn" href="{{ url_for('lista_turnos', turno=turno, pagina=pagina-1) }}">← Anterior</a>{% endif %}
+  {% if pagina < paginas %}<a class="btn" href="{{ url_for('lista_turnos', turno=turno, pagina=pagina+1) }}">Siguiente →</a>{% endif %}
+</div>
+{% endblock %}

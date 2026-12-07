@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Permisos y vacaciones</h1>
+
+<h2>Buscar empleado</h2>
+<form method="get" class="barra">
+  <input name="q" value="{{ q }}" placeholder="Buscar por nombre para ver su saldo de vacaciones">
+  <button>Buscar</button>
+</form>
+{% if q %}
+<div class="tabla"><table>
+  <tr><th>Empleado</th><th>Antigüedad</th><th>Ganados</th><th>Tomados</th><th>Saldo</th><th></th></tr>
+  {% for r in resultados %}
+  <tr>
+    <td>{{ r.e.nombre }}</td><td>{{ r.antiguedad }} años</td><td>{{ r.ganados }}</td><td>{{ r.tomados }}</td>
+    <td><span class="tag {{ 'verde' if r.saldo > 0 else 'rojo' }}">{{ r.saldo }} días</span></td>
+    <td><a class="btn" href="{{ url_for('lista_permisos', q=q, sel=r.e._id) }}">Solicitar</a></td>
+  </tr>
+  {% else %}<tr><td colspan="6">Sin resultados.</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+
+{% if elegido %}
+<h2>Nueva solicitud · {{ elegido.e.nombre }}</h2>
+<div class="cards">
+  <div class="card"><div class="n">{{ elegido.saldo }}</div>Días de vacaciones disponibles</div>
+  <div class="card"><div class="n">{{ elegido.ganados }}</div>Ganados ({{ elegido.antiguedad }} años)</div>
+  <div class="card"><div class="n">{{ elegido.tomados }}</div>Tomados</div>
+</div>
+<form method="post" class="formbox">
+  <input type="hidden" name="empleado_id" value="{{ elegido.e._id }}">
+  <div class="grid2">
+    <div><label>Tipo</label><select name="tipo"><option>Permiso</option><option>Vacaciones</option><option>Incapacidad</option></select></div>
+    <div></div>
+    <div><label>Inicio</label><input type="date" name="inicio" required></div>
+    <div><label>Fin</label><input type="date" name="fin" required></div>
+  </div>
+  <label>Motivo</label><textarea name="motivo" rows="2"></textarea>
+  <div class="acciones">
+    <button>Registrar solicitud</button>
+    <a class="btn gris" href="{{ url_for('lista_permisos') }}">Cerrar</a>
+  </div>
+</form>
+{% endif %}
+
+<h2>Solicitudes</h2>
+<div class="tabla"><table>
+  <tr><th>Empleado</th><th>Tipo</th><th>Del</th><th>Al</th><th>Motivo</th><th>Estado</th><th>Acciones</th></tr>
+  {% for s in solicitudes %}
+  <tr>
+    <td>{{ s.nombre }}</td><td>{{ s.tipo }}</td><td>{{ s.inicio }}</td><td>{{ s.fin }}</td>
+    <td>{{ s.motivo }}</td><td><span class="tag {{ {'Pendiente': 'amarillo', 'Aprobado': 'verde', 'Rechazado': 'rojo'}.get(s.estado, 'gris') }}">{{ s.estado }}</span></td>
+    <td>{% if s.estado == "Pendiente" %}
+      <form class="inline" method="post" action="{{ url_for('resolver_permiso', id=s._id, estado='Aprobado') }}"><button class="verde">Aprobar</button></form>
+      <form class="inline" method="post" action="{{ url_for('resolver_permiso', id=s._id, estado='Rechazado') }}"><button class="rojo">Rechazar</button></form>
+    {% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="7">Sin solicitudes.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

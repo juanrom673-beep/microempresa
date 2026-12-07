@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Nómina</h1>
+    <p class="subtitulo">{{ "1ª" if d.quincena == 1 else "2ª" }} quincena · del {{ d.desde }} al {{ d.hasta }} · {{ d.dias }} días con registro de asistencia</p>
+  </div>
+  <a class="btn verde" href="{{ url_for('exportar_nomina', mes=d.mes, quincena=d.quincena, q=q) }}">Exportar CSV</a>
+</div>
+<form method="get" class="barra">
+  <input type="month" name="mes" value="{{ d.mes }}">
+  <select name="quincena">
+    <option value="1" {{ 'selected' if d.quincena == 1 }}>1ª quincena (1 al 15)</option>
+    <option value="2" {{ 'selected' if d.quincena == 2 }}>2ª quincena (16 al fin de mes)</option>
+  </select>
+  <input name="q" value="{{ q }}" placeholder="Buscar empleado por nombre">
+  <button>Aplicar</button>
+</form>
+<div class="cards">
+  <div class="card"><div class="n">{{ d.totales.empleados }}</div>Empleados en nómina</div>
+  <div class="card"><div class="n">${{ "{:,.2f}".format(d.totales.bruto) }}</div>Pago bruto</div>
+  <div class="card"><div class="n">${{ "{:,.2f}".format(d.totales.descuentos) }}</div>Descuentos por faltas</div>
+  <div class="card"><div class="n">${{ "{:,.2f}".format(d.totales.neto) }}</div>Neto a pagar</div>
+</div>
+<div class="tabla"><table>
+  <tr><th>Empleado</th><th>Salario mensual</th><th>Pago quincenal</th><th>Faltas</th><th>Descuento</th><th>Neto a pagar</th></tr>
+  {% for f in filas %}
+  <tr>
+    <td><div class="persona"><div><b>{{ f.e.nombre }}</b><small>{{ f.e.puesto }}</small></div></div></td>
+    <td>${{ "{:,.2f}".format(f.e.salario_mensual or 0) }}</td>
+    <td>${{ "{:,.2f}".format(f.bruto) }}</td>
+    <td><span class="tag {{ 'rojo' if f.faltas else 'verde' }}">{{ f.faltas }}</span></td>
+    <td>${{ "{:,.2f}".format(f.descuento) }}</td>
+    <td><b>${{ "{:,.2f}".format(f.neto) }}</b></td>
+  </tr>
+  {% else %}<tr><td colspan="6">Sin resultados.</td></tr>{% endfor %}
+</table></div>
+<div class="paginacion">{{ total }} empleados · página {{ pagina }} de {{ paginas }}</div>
+<div class="paginacion">
+  {% if pagina > 1 %}<a class="btn" href="{{ url_for('lista_nomina', mes=d.mes, quincena=d.quincena, q=q, pagina=pagina-1) }}">← Anterior</a>{% endif %}
+  {% if pagina < paginas %}<a class="btn" href="{{ url_for('lista_nomina', mes=d.mes, quincena=d.quincena, q=q, pagina=pagina+1) }}">Siguiente →</a>{% endif %}
+</div>
+{% endblock %}

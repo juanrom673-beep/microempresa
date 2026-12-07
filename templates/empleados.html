@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Empleados</h1>
+    <p class="subtitulo">{{ total }} registrados</p>
+  </div>
+  <a class="btn" href="{{ url_for('nuevo_empleado') }}">+ Nuevo empleado</a>
+</div>
+<form method="get" class="barra">
+  <input name="q" value="{{ q }}" placeholder="Buscar por nombre, puesto o departamento">
+  <button>Buscar</button>
+</form>
+<div class="tabla"><table>
+  <tr><th>Empleado</th><th>Departamento</th><th>Turno</th><th>Salario</th><th>Estado</th><th></th></tr>
+  {% for e in lista %}
+  <tr>
+    <td>
+      <div class="persona">
+        {% if e.foto %}<img class="avatar" src="{{ url_for('static', filename='fotos/' ~ e.foto) }}" alt="">{% else %}<span class="avatar">{{ e.nombre.split()[0][0] }}{{ e.nombre.split()[1][0] if e.nombre.split()|length > 1 }}</span>{% endif %}
+        <div><b>{{ e.nombre }}</b><small>{{ e.puesto }}</small></div>
+      </div>
+    </td>
+    <td>{{ e.departamento }}</td>
+    <td><span class="tag {{ {'Mañana': 'manana', 'Tarde': 'tarde', 'Noche': 'noche'}.get(e.turno, 'gris') }}">{{ e.turno or 'Sin asignar' }}</span></td>
+    <td>${{ "{:,.2f}".format(e.salario_mensual or 0) }}</td>
+    <td><span class="tag {{ 'verde' if e.activo else 'rojo' }}">{{ "Activo" if e.activo else "Baja" }}</span></td>
+    <td class="celda-menu">
+      <details class="menu">
+        <summary>Acciones</summary>
+        <div class="items">
+          <a href="{{ url_for('editar_empleado', id=e._id) }}">Editar</a>
+          {% if e.turno %}
+          <form class="inline" method="post" action="{{ url_for('quitar_turno', id=e._id) }}">
+            <button>Quitar turno</button>
+          </form>
+          {% endif %}
+          <form class="inline" method="post" action="{{ url_for('cambiar_estado', id=e._id) }}">
+            <button>{{ "Dar de baja" if e.activo else "Reactivar" }}</button>
+          </form>
+          <form class="inline" method="post" action="{{ url_for('eliminar_empleado', id=e._id) }}"
+                onsubmit="return confirm('¿Eliminar definitivamente?')">
+            <button class="peligro">Eliminar</button>
+          </form>
+        </div>
+      </details>
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="6">Sin resultados.</td></tr>{% endfor %}
+</table></div>
+<div class="paginacion">{{ total }} empleados · página {{ pagina }} de {{ paginas }}</div>
+<div class="paginacion">
+  {% if pagina > 1 %}<a class="btn" href="{{ url_for('lista_empleados', q=q, pagina=pagina-1) }}">← Anterior</a>{% endif %}
+  {% if pagina < paginas %}<a class="btn" href="{{ url_for('lista_empleados', q=q, pagina=pagina+1) }}">Siguiente →</a>{% endif %}
+</div>
+{% endblock %}
