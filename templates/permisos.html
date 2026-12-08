@@ -45,16 +45,16 @@
 
 <h2>Solicitudes</h2>
 <div class="tabla"><table>
-  <tr><th>Empleado</th><th>Tipo</th><th>Del</th><th>Al</th><th>Motivo</th><th>Estado</th><th>Acciones</th></tr>
+  <tr><th>Empleado</th><th>Tipo</th><th>Motivo</th><th>Estado</th><th>Acciones</th></tr>
   {% for s in solicitudes %}
   <tr>
-    <td>{{ s.nombre }}</td><td>{{ s.tipo }}</td><td>{{ s.inicio }}</td><td>{{ s.fin }}</td>
+    <td>{{ s.nombre }}</td><td>{{ s.tipo }}</td>
     <td>{{ s.motivo }}</td><td><span class="tag {{ {'Pendiente': 'amarillo', 'Aprobado': 'verde', 'Rechazado': 'rojo'}.get(s.estado, 'gris') }}">{{ s.estado }}</span></td>
     <td>{% if s.estado == "Pendiente" %}
       <form class="inline" method="post" action="{{ url_for('resolver_permiso', id=s._id, estado='Aprobado') }}"><button class="verde">Aprobar</button></form>
       <form class="inline" method="post" action="{{ url_for('resolver_permiso', id=s._id, estado='Rechazado') }}"><button class="rojo">Rechazar</button></form>
     {% endif %}</td>
   </tr>
-  {% else %}<tr><td colspan="7">Sin solicitudes.</td></tr>{% endfor %}
+  {% else %}<tr><td colspan="5">Sin solicitudes.</td></tr>{% endfor %}
 </table></div>
 {% endblock %}

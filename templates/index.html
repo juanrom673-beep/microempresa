@@ -27,37 +27,63 @@
   <section class="panel">
     <h2>Permisos pendientes</h2>
     {% for p in pendientes_lista %}
-    <div class="fila-permiso"><b>{{ p.nombre }}</b> · {{ p.tipo }}<br><small>{{ p.inicio }} al {{ p.fin }}</small></div>
+    <div class="fila-permiso"><b>{{ p.nombre }}</b> · {{ p.tipo }}</div>
     {% else %}<p class="suave">No hay solicitudes pendientes.</p>{% endfor %}
     <p><a href="{{ url_for('lista_permisos') }}">Ver todas las solicitudes →</a></p>
   </section>
 </div>
 <div class="paneles">
   <section class="panel">
-    <h2>Asistencia de hoy</h2>
-    <div class="grafica"><canvas id="grafAsistencia"></canvas></div>
-  </section>
-  <section class="panel">
     <h2>Permisos por estado</h2>
     <div class="grafica"><canvas id="grafPermisos"></canvas></div>
+  </section>
+  <section class="panel">
+    <h2>Retardos por turno (% del turno)</h2>
+    <div class="grafica"><canvas id="grafRetardos"></canvas></div>
+  </section>
+</div>
+<div class="paneles">
+  <section class="panel">
+    <h2>Nómina por quincena</h2>
+    <div class="grafica"><canvas id="grafNomina"></canvas></div>
+  </section>
+  <section class="panel">
+    <h2>Empleados por departamento</h2>
+    <div class="grafica"><canvas id="grafDeptos"></canvas></div>
   </section>
 </div>
 {% endblock %}
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-new Chart(document.getElementById('grafAsistencia'), {
-  type: 'doughnut',
-  data: {labels: ['A tiempo', 'Con retardo'],
-         datasets: [{data: [{{ a_tiempo }}, {{ con_retardo }}], backgroundColor: ['#059669', '#dc2626'], borderWidth: 0}]},
-  options: {cutout: '65%', plugins: {legend: {position: 'bottom'}}}
-});
 new Chart(document.getElementById('grafPermisos'), {
   type: 'bar',
   data: {labels: ['Pendiente', 'Aprobado', 'Rechazado'],
          datasets: [{data: [{{ estados.Pendiente }}, {{ estados.Aprobado }}, {{ estados.Rechazado }}],
                      backgroundColor: ['#b45309', '#059669', '#dc2626'], borderRadius: 6}]},
   options: {plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}
+});
+fetch("{{ url_for('graficas_json') }}").then(r => r.json()).then(g => {
+  new Chart(document.getElementById('grafNomina'), {
+    type: 'bar',
+    data: {labels: g.nomina_labels,
+           datasets: [{label: 'Bruto', data: g.nomina_bruto, backgroundColor: '#4f46e5', borderRadius: 6},
+                      {label: 'Descuentos', data: g.nomina_desc, backgroundColor: '#dc2626', borderRadius: 6}]},
+    options: {plugins: {legend: {position: 'bottom'}},
+              scales: {y: {beginAtZero: true, ticks: {callback: v => '$' + (v / 1000000).toFixed(0) + ' M'}}}}
+  });
+  new Chart(document.getElementById('grafDeptos'), {
+    type: 'bar',
+    data: {labels: g.deptos_labels, datasets: [{data: g.deptos_valores, backgroundColor: '#4f46e5', borderRadius: 6}]},
+    options: {indexAxis: 'y', plugins: {legend: {display: false}},
+              scales: {x: {beginAtZero: true, ticks: {precision: 0}}, y: {ticks: {autoSkip: false}}}}
+  });
+  new Chart(document.getElementById('grafRetardos'), {
+    type: 'bar',
+    data: {labels: g.retardos_labels,
+           datasets: [{data: g.retardos_valores, backgroundColor: ['#f59e0b', '#3b82f6', '#8b5cf6'], borderRadius: 6}]},
+    options: {plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, max: 100}}}
+  });
 });
 </script>
 {% endblock %}

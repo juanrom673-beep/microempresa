@@ -3,18 +3,16 @@
 <div class="encabezado">
   <div>
     <h1>Nómina</h1>
-    <p class="subtitulo">{{ "1ª" if d.quincena == 1 else "2ª" }} quincena · del {{ d.desde }} al {{ d.hasta }} · {{ d.dias }} días con registro de asistencia</p>
+    <p class="subtitulo">{{ "1ª" if d.quincena == 1 else "2ª" }} quincena · {{ d.dias }} días con registro de asistencia</p>
   </div>
-  <a class="btn verde" href="{{ url_for('exportar_nomina', mes=d.mes, quincena=d.quincena, q=q) }}">Exportar CSV</a>
 </div>
 <form method="get" class="barra">
-  <input type="month" name="mes" value="{{ d.mes }}">
-  <select name="quincena">
-    <option value="1" {{ 'selected' if d.quincena == 1 }}>1ª quincena (1 al 15)</option>
-    <option value="2" {{ 'selected' if d.quincena == 2 }}>2ª quincena (16 al fin de mes)</option>
+  <input type="month" name="mes" value="{{ d.mes }}" onchange="this.form.submit()">
+  <select name="quincena" onchange="this.form.submit()">
+    <option value="1" {{ 'selected' if d.quincena == 1 }}>1ª quincena</option>
+    <option value="2" {{ 'selected' if d.quincena == 2 }}>2ª quincena</option>
   </select>
-  <input name="q" value="{{ q }}" placeholder="Buscar empleado por nombre">
-  <button>Aplicar</button>
+  <input name="q" value="{{ q }}" placeholder="Buscar empleado por nombre" onchange="this.form.submit()">
 </form>
 <div class="cards">
   <div class="card"><div class="n">{{ d.totales.empleados }}</div>Empleados en nómina</div>

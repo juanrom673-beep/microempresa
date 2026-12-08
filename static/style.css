@@ -33,7 +33,7 @@ a.card:hover{transform:translateY(-2px);box-shadow:0 6px 16px #4f46e522}
 .paneles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
 .panel{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:1.2rem 1.3rem;box-shadow:0 1px 2px #0f172a0d}
 .panel h2{margin-top:0}
-.grafica{position:relative;height:260px}
+.grafica{position:relative;height:300px}
 .fila-turno{display:grid;grid-template-columns:140px 1fr 110px;gap:.9rem;align-items:center;margin:.8rem 0}
 .fila-turno small{color:var(--gris);margin-left:.3rem}
 .barra-progreso{height:8px;background:#eef0f6;border-radius:99px;overflow:hidden}

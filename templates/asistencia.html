@@ -1,16 +1,9 @@
 {% extends "base.html" %}
 {% block contenido %}
-<h1>Asistencia — {{ fecha }}</h1>
+<h1>Asistencia</h1>
 <form method="get" class="barra">
   <input name="q" value="{{ q }}" placeholder="Buscar empleado por nombre">
   <button>Buscar</button>
-</form>
-<form method="get" action="{{ url_for('reporte_asistencia') }}" class="barra">
-  <span class="suave">Reporte del</span>
-  <input type="date" name="desde" required>
-  <span class="suave">al</span>
-  <input type="date" name="hasta" required>
-  <button class="verde">Descargar CSV</button>
 </form>
 <div class="tabla"><table>
   <tr><th>Empleado</th><th>Turno</th><th>Entrada</th><th>Salida</th><th>Retardo</th><th>Acción</th></tr>
@@ -20,7 +13,7 @@
     <td>{{ f.e.turno or "—" }}</td>
     <td>{{ f.a.entrada if f.a else "—" }}</td>
     <td>{{ (f.a.salida or "—") if f.a else "—" }}</td>
-    <td>{% if f.retardo is none %}—{% elif f.retardo == 0 %}<span class="tag verde">A tiempo</span>{% else %}<span class="tag rojo">+{{ f.retardo }} min</span>{% endif %}</td>
+    <td>{% if f.retardo is none %}—{% elif f.retardo == 'fuera' %}<span class="tag gris">Fuera de turno</span>{% elif f.retardo == 0 %}<span class="tag verde">A tiempo</span>{% else %}<span class="tag rojo">+{{ f.retardo }} min</span>{% endif %}</td>
     <td>
       {% if not f.a %}
         <form class="inline" method="post" action="{{ url_for('marcar_entrada', id=f.e._id, q=q, pagina=pagina) }}"><button class="verde">Marcar entrada</button></form>
